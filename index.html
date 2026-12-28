@@ -78,9 +78,8 @@ const GAMES=[
  {nama:"Ular Neon",ikon:"worm",info:"Makan kotak ungu, jangan tabrak ekor.",html:snake},
  {nama:"Tikus Kuyang Fighter",ikon:"ghost",info:"Tikus melawan kuyang.",file:"Games/tikus-kuyang-fighter.html"}
 ];
-function play(g,safe){const f=$('frame');f.removeAttribute('src');f.removeAttribute('srcdoc');
- f.setAttribute('sandbox',g.file&&!safe?'allow-scripts allow-same-origin':'allow-scripts');
- g.file?f.src=g.file:f.srcdoc=g.html;$('gname').textContent=g.nama;$('player').classList.add('on');f.onload=()=>f.focus()}
+function play(g){const a=document.createElement('a');a.target='_blank';a.rel='noopener';
+ a.href=g.file||URL.createObjectURL(new Blob([g.html],{type:'text/html;charset=utf-8'}));a.click()}
 function card(g){const d=document.createElement('div');d.className='glass card';
  const h=document.createElement('h3'),p=document.createElement('p'),b=document.createElement('button');
  const c=document.createElement("div");c.className="cover";c.innerHTML='<i class="fa-solid fa-'+(g.ikon||"gamepad")+'"></i>';h.textContent=g.nama;p.textContent=g.info;b.innerHTML='<i class="fa-solid fa-play"></i>Mainkan';b.className='go';b.onclick=()=>play(g);d.append(c,h,p,b);$('games').append(d)}
