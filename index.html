@@ -79,7 +79,10 @@ const GAMES=[
  {nama:"Katapel",ikon:"bullseye",info:"Game baru, segera hadir."},
  {nama:"Tangkap Gelembung",ikon:"droplet",info:"Ketuk gelembung sebelum lolos.",html:bubble},
  {nama:"Ular Neon",ikon:"worm",info:"Makan kotak ungu, jangan tabrak ekor.",html:snake},
- {nama:"Tikus Kuyang Fighter",ikon:"ghost",info:"Tikus melawan kuyang.",file:"Games/tikus-kuyang-fighter.html"}
+ {nama:"Tikus Kuyang Fighter",ikon:"ghost",info:"Tikus melawan kuyang.",file:"Games/tikus-kuyang-fighter.html"},
+ {nama:"Ayam vs Rubah",ikon:"drumstick-bite",info:"Pertarungan ayam melawan rubah.",file:"Games/ayam-vs-rubah.html"},
+ {nama:"Balok",ikon:"cubes",info:"Game balok dari ERO4 Studio.",file:"Games/balok.html"},
+ {nama:"ERO4 Power",ikon:"bolt",info:"Game ERO4 Power.",file:"Games/Ero4 Power.html"}
 ];
 function play(g){const a=document.createElement('a');a.target='_blank';a.rel='noopener';
  a.href=g.file||URL.createObjectURL(new Blob([g.html],{type:'text/html;charset=utf-8'}));a.click()}
