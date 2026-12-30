@@ -7,6 +7,11 @@
 <meta name="claude:search" content="Game ketapel 2D: tarik dan lepaskan ayam untuk merobohkan benteng rubah. Ada lima jenis ayam, enam level, dan level editor. Mirip game lempar burung dengan ketapel.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
+#hud{position:absolute;left:8px;top:8px;display:flex;gap:6px}#stage #hud>button{position:static;width:42px;height:42px;padding:0;margin:0;border-radius:50%;background:#ffcf33;color:#23224a;font-size:18px}#stage #hud>button[hidden]{display:none}
+@media (max-width:600px),(max-height:520px){body{font-size:12px}main{padding:4px}h1{font-size:20px;margin:2px}button{font-size:12px!important;padding:5px 8px}#hud{left:4px!important;top:4px!important;gap:3px!important}#stage #hud>button{width:30px!important;height:30px!important;font-size:13px!important}
+#menu{gap:8px!important;padding:8px!important}#menu h2{font-size:24px!important}#menu h2.title{font-size:42px!important;margin-top:56px!important}#menu .logo.corner{width:52px!important}#menu .play{font-size:30px!important;padding:4px 30px!important}#menu button.round{width:44px!important;height:44px!important;font-size:18px!important}
+#menu .arena{width:128px!important;height:150px!important}#menu .grid button{height:62px!important}#menu .grid b{font-size:22px!important}.duo img{height:56px!important}.panel{padding:8px!important;border-width:3px!important}.panel label{margin:6px 0!important}
+#menu.side{width:64px!important}#menu.side h2{font-size:15px!important}#menu.side button.round{width:38px!important;height:38px!important;font-size:15px!important}#menu.side .bar{gap:4px!important}}
 :root{color-scheme:light;--bg:#e8f4ff;--ink:#23224a;--btn:#fff;--on:#ffcf33;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171a35;--ink:#f1f0ff;--btn:#2c305a;--on:#a8740a}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#171a35;--ink:#f1f0ff;--btn:#2c305a;--on:#a8740a}
@@ -60,7 +65,7 @@ input[type=color]{width:48px;height:36px}
 input.sw{appearance:none;width:52px;height:28px;border-radius:14px;background:#aaa;border:2px solid #23224a;position:relative;margin:0;cursor:pointer}input.sw::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s}input.sw:checked{background:#3fbf5f}input.sw:checked::after{left:26px}
 .panel button.sel{background:#3fbf5f}
 #swap{left:58px;top:8px;width:42px;height:42px;padding:0;border-radius:50%;font-size:18px}
-</style>
+<style>@media (max-width:600px){#hud{gap:2px!important}#stage #hud>button{width:28px!important;height:28px!important;font-size:12px!important}}</style>
 </head>
 <body>
 <div id="menu"></div>
@@ -77,6 +82,8 @@ input.sw{appearance:none;width:52px;height:28px;border-radius:14px;background:#a
 <p id="hint"></p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/solid.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/fontawesome.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const LOGO="data:image/png;base64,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";
@@ -104,7 +111,7 @@ LEVELS.push(
 ['DDPMTC',[...house(600,2,2),['t0',700,480],...house(800,2,2),['f3',910,468]]]);
 let custom={b:'BMCPT',o:house(720,1,0)};
 try{const s=JSON.parse(localStorage.avr);if(valid(s))custom=s}catch(e){}
-function valid(s){return s&&/^[BMCPTDGEFJWRLHINOSUVYKZXAQ1]{1,10}$/.test(s.b)&&Array.isArray(s.o)&&s.o.length<150&&s.o.every(o=>/^([apk][0123]|f[0-3]|t0)$/.test(o[0])&&isFinite(o[1])&&isFinite(o[2]))}
+function valid(s){return s&&/^[BMCPTDGEFJWRLHINOSUVYKZXAQ123]{1,10}$/.test(s.b)&&Array.isArray(s.o)&&s.o.length<150&&s.o.every(o=>/^([apk][0123]|f[0-3]|t0)$/.test(o[0])&&isFinite(o[1])&&isFinite(o[2]))}
 
 let eng,things,queue,cur,state,age,fly,score,fx,drag,level=0,edit=false,testing=false,tool='k1';
 function make([k,x,y]){
@@ -230,7 +237,7 @@ function draw(){
   for(const t of things){const max=t.k[0]=='t'?4:t.k[0]=='f'?FOX[t.k[1]][2]:MAT[t.k[1]][2];thing(t.k,t.position.x,t.position.y,t.angle,t.hp<max*.55)}
   if(cur){
    g.strokeStyle='#4a2414';g.lineWidth=6;g.beginPath();g.moveTo(SX-22,380);g.lineTo(cur.x,cur.y);g.lineTo(SX+22,380);g.stroke();
-   if(drag&&cfg.guide)for(let t=4;t<50;t+=4)el(cur.x+(SX-cur.x)*power()*S*t,cur.y+(SY-cur.y)*power()*S*t+.139*S*S*t*t,4,4,'#fff',false);
+   if(drag&&cfg.guide&&!aimOff())for(let t=4;t<50;t+=4)el(cur.x+(SX-cur.x)*power()*S*t,cur.y+(SY-cur.y)*power()*S*t+.139*S*S*t*t,4,4,'#fff',false);
    bird(cur.k,cur.x,cur.y)
   }
   queue.forEach((k,i)=>bird(k,95-i%3*38,482-Math.floor(i/3)*38));
@@ -316,7 +323,7 @@ c.onpointerdown=e=>{const[x,y]=pos(e);
  if(cur&&Math.hypot(x-cur.x,y-cur.y)<70){drag=true;c.setPointerCapture(e.pointerId)}else ability()
 };
 c.onpointermove=e=>{const[x,y]=pos(e);if(held){held[1]=x;held[2]=y;return}if(!drag||!cur)return;const dx=x-SX,dy=y-SY,z=Math.min(1,90/(Math.hypot(dx,dy)||1));cur.x=SX+dx*z;cur.y=SY+dy*z};
-c.onpointerup=c.onpointercancel=e=>{if(held){const h=held;held=null;return place(...h)}if(!drag)return;drag=null;if(e.type=='pointerup'&&raw(e)[1]<515&&Math.hypot(cur.x-SX,cur.y-SY)>15){launch();}else{cur.x=SX;cur.y=SY}};
+c.onpointerup=c.onpointercancel=e=>{if(held){const h=held;held=null;return place(...h)}if(!drag)return;drag=null;if(e.type=='pointerup'&&!aimOff()&&Math.hypot(cur.x-SX,cur.y-SY)>15){launch();}else{cur.x=SX;cur.y=SY}};
 let last=0,acc=0;
 function loop(t){acc+=Math.min(100,t-last);last=t;while(acc>16.6){step();acc-=16.6}draw();if(held)thing(...held);requestAnimationFrame(loop)}
 function boot(){load(...LEVELS[0]);state='menu';ui();requestAnimationFrame(loop);
@@ -328,7 +335,7 @@ function boot(){load(...LEVELS[0]);state='menu';ui();requestAnimationFrame(loop)
 const TH=[['Ladang','#4db4ff','#dff5ff','#8fd06a','#4ca84a'],['Pantai','#38c6f4','#ffe9b8','#2b8fd0','#eccb7a'],['Atas Pohon','#9ddcff','#eaffd8','#4f9a52','#3f7a35'],['Gua','#1a1420','#4a3a55','#2c2233','#66556e'],['Dasar Laut','#0a3d7a','#1f9bb5','#146a7c','#d8c48a'],['Gurun','#ffb35c','#ffe9b0','#e9bd6a','#d9a04f'],['Salju Malam','#141a4a','#8a93d6','#c9d6ff','#eef4ff']];
 TH.splice(5,0,['Luar Angkasa','#05041a','#2a1a55','#6a4aa0','#8a8fa8'],['Sekolah','#8fd3ff','#fff1cf','#d98a5a','#b9835a'],['Halloween','#1b0b33','#ff7a1f','#2a1438','#4a3326'],['Hutan Akasia','#ffa94d','#ffe8a8','#c9a24a','#a8803a'],['Jungle','#7fd6a0','#e8ffc8','#2f8f4a','#2f6b2a'],['Hutan Hujan','#4f6f7a','#a8c4bc','#2f5f4a','#27482f'],['Badai','#1c2033','#5a6278','#2f3448','#3a3f4a']);let Z=1;SIZE.s=[60,60];SIZE.d=[160,18];FOX.push(['Helm','#f46a1f',28,20]);
 let cam=0,WW=1000,theme=0,sky='',live=false,sel=-1,mode='pasang',free=false,slot=0,act=null,back=false;
-valid=s=>!!s&&/^[BMCPTDGEFJWRLHINOSUVYKZXAQ1]{1,12}$/.test(s.b)&&Array.isArray(s.o)&&s.o.length<250&&s.o.every(o=>/^([apk][0123]|f[0-5]|[tsdg]0)$/.test(o[0])&&o.slice(1).every(n=>Number.isFinite(+n)));
+valid=s=>!!s&&/^[BMCPTDGEFJWRLHINOSUVYKZXAQ123]{1,12}$/.test(s.b)&&Array.isArray(s.o)&&s.o.length<250&&s.o.every(o=>/^([apk][0123]|f[0-5]|[tsdg]0)$/.test(o[0])&&o.slice(1).every(n=>Number.isFinite(+n)));
 const fresh=()=>({b:'BMCPTD',o:house(720,1,0),bg:0,col:'',w:1400});
 let slots=[{...fresh(),b:custom.b,o:custom.o},fresh(),fresh()];
 try{const v=JSON.parse(localStorage.avr3);if(v.length==3&&v.every(valid))slots=v}catch(e){}
@@ -400,14 +407,14 @@ function draw(){
   if(custom.o[sel]){const[w,h]=box(custom.o[sel]),[,x,y,a=0]=custom.o[sel];at(x,y,a,1,()=>{g.setLineDash([6,5]);g.strokeStyle='#fff';g.strokeRect(-w/2,-h/2,w,h);g.setLineDash([]);g.beginPath();g.moveTo(0,-h/2);g.lineTo(0,-h/2-34);g.stroke();el(0,-h/2-34,12,12,'#ffcf33');g.fillStyle='#4de0ff';g.fillRect(w/2-10,h/2-10,20,20)})}}
  else{for(const t of things)thing(t.k,t.position.x,t.position.y,t.angle,t.hp<t.max*.55,t.z);
   if(!edit){if(cur){g.strokeStyle='#4a2414';g.lineWidth=6;g.beginPath();g.moveTo(SX-22,380);g.lineTo(cur.x,cur.y);g.lineTo(SX+22,380);g.stroke();
-     if(drag&&cfg.guide)for(let t=4;t<50;t+=4)el(cur.x+(SX-cur.x)*power()*S*t,cur.y+(SY-cur.y)*power()*S*t+.139*S*S*t*t,4,4,'#fff',false);bird(cur.k,cur.x,cur.y)}
+     if(drag&&cfg.guide&&!aimOff())for(let t=4;t<50;t+=4)el(cur.x+(SX-cur.x)*power()*S*t,cur.y+(SY-cur.y)*power()*S*t+.139*S*S*t*t,4,4,'#fff',false);bird(cur.k,cur.x,cur.y)}
    queue.forEach((k,i)=>bird(k,95-i%3*38,482-(i/3|0)*38-Math.abs(Math.sin(performance.now()/260+i))*7));
    if(fly){for(const b of fly.list)bird(fly.skin||fly.k,b.position.x,b.position.y,fly.hit?b.angle:fly.k=='F'||fly.spin?fly.t*.45:b.velocity.y*.07);if(fly.fuse&&fly.list[0]&&fly.fuse%12<7)el(fly.list[0].position.x,fly.list[0].position.y,23,23,'#ff1f1fbb');if(fly.egg)el(fly.egg.position.x,fly.egg.position.y,9,12,'#fff3d6')}}}
  pops=pops.filter(p=>p.l-->0);for(const p of pops)text('+'+p.n,p.x,p.y-(60-p.l),20);
  fx=fx.filter(p=>p.l-->0);for(const p of fx){p.x+=p.vx;p.y+=p.vy+=.25;el(p.x,p.y,p.l/7,p.l/7,p.c,false)}
  g.restore();
  if(!edit){text('Skor '+score,900,36);if(level>=0&&!testing)text('Rekor '+Math.max(score,(prog[level]||[0,0])[1]),900,62,18);text(level<0?(demoOn?'Demo':'Slot '+(slot+1)):level>=900?(level==900?'Acak ':'')+seedName:TH[theme][0]+' '+(level%40+1),500,36);
-  if(state=='win'||state=='lose'){g.fillStyle='#23224acc';g.fillRect(0,0,1000,560);text(state=='win'?'Menang!':'Rubah masih bertahan',500,220,54);
+  if(0){g.fillStyle='#23224acc';g.fillRect(0,0,1000,560);text(state=='win'?'Menang!':'Rubah masih bertahan',500,220,54);
    if(state=='win')text('★'.repeat(stars)+'☆'.repeat(3-stars),500,290,54);if(level>=0&&!testing)text((state=='win'&&newHi?'Rekor baru! ':'Skor tertinggi ')+(prog[level]||[0,0])[1],500,330,24);}}}
 /* menu */
 LOG.push(['29-12-2026 15.22 WIB','v4','30 level, peta lebar, editor 3 slot dengan putar, ubah ukuran, bekukan dan uji fisika, rubah helm, batu solid, menu dan pause baru.']);
@@ -448,7 +455,7 @@ function ui(){
  for(const[n,d]of[['Peta −',-200],['Peta +',200]])btn('acts',n+' ('+custom.w+')',()=>{custom.w=Math.max(1000,Math.min(2400,custom.w+d));save()});
  btn('acts','Kosongkan slot',()=>{custom.o=[];sel=-1;save()});
  btn('acts','Ekspor',()=>{$('code').hidden=false;$('code').value=JSON.stringify(custom);$('code').select()});
- btn('acts','Impor',()=>{const t=$('code');if(t.hidden){t.hidden=false;t.value='';t.focus();return}try{const v=JSON.parse(t.value);if(!valid(v))throw 0;custom={...fresh(),...v};custom.bg=(custom.bg|0)%18;save()}catch(e){$('hint').textContent='Kode tidak valid. Tempel hasil Ekspor secara utuh.'}});
+ btn('acts','Impor',()=>{const t=$('code');if(t.hidden){t.hidden=false;t.value='';t.focus();return}try{const v=JSON.parse(t.value);if(!valid(v))throw 0;custom={...fresh(),...v};custom.bg=(custom.bg|0)%21;save()}catch(e){$('hint').textContent='Kode tidak valid. Tempel hasil Ekspor secara utuh.'}});
  $('hint').textContent='Seret benda ke arena. Ketuk benda untuk memilih: tarik bulatan kuning untuk memutar, kotak biru untuk membesarkan. Geser latar untuk menjelajah peta.'}
 const box=([k,,,,z=1])=>dim(k).map(v=>v*z);
 const local=(o,x,y)=>{const a=-(o[3]||0),dx=x-o[1],dy=y-o[2];return[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)]};
@@ -473,7 +480,7 @@ c.onpointermove=e=>{const[x,y]=pos(e),wx=x+cam;
  else o[4]=Math.max(.5,Math.min(3,act.z*Math.hypot(wx-o[1],y-o[2])/act.d))};
 c.onpointerup=c.onpointercancel=e=>{const a=act;act=null;if(a&&edit&&a.t!='pan'){if(a.moved)settle(a.o);save()}
  if(a&&edit&&a.t=='pan'&&Math.abs(cam-a.c)<4){if(sel>=0){sel=-1}else if(mode=='pasang'){const[x,y]=pos(e);place(tool,x,y)}}
- if(!drag)return;drag=null;if(e.type=='pointerup'&&raw(e)[1]<515&&Math.hypot(cur.x-SX,cur.y-SY)>15)launch();else{cur.x=SX;cur.y=SY}};
+ if(!drag)return;drag=null;if(e.type=='pointerup'&&!aimOff()&&Math.hypot(cur.x-SX,cur.y-SY)>15)launch();else{cur.x=SX;cur.y=SY}};
 /* v5: 5 arena x 40 level */
 LEVELS.length=0;
 function gen(a,n,sd){
@@ -494,13 +501,13 @@ for(let a=0;a<15;a++)for(let n=0;n<40;n++)LEVELS.push(gen(a,n,a*97+n*31+7));
 if(!cfg.v5){const p={};for(const i in prog)p[(i/6|0)*40+i%6]=prog[i];prog=p;cfg.v5=1;try{localStorage.avrp=JSON.stringify(p);localStorage.avrs=JSON.stringify(cfg)}catch(e){}}
 let unlocked=i=>cfg.all||i%40==0||!!prog[i-1];
 lobby=()=>{state='menu';paused=false;menu('Pilih arena').remove();const m=$('menu');m.className='';const r=document.createElement('div');r.className='scroll';m.append(r);
- TH.slice(0,18).forEach((t,a)=>{let got=0;for(let i=a*40;i<a*40+40;i++)got+=(prog[i]||[0])[0];
-  const b=btn(r,img('BHINYDGOFJWRSUVKXQ'[a])+'<br><b>'+t[0]+'</b><br>40 level<br>★ '+got+'/120',()=>levels(a));b.className='arena';b.style.background='linear-gradient('+t[1]+','+t[2]+')'});
+ TH.slice(0,21).forEach((t,a)=>{let got=0;for(let i=a*40;i<a*40+40;i++)got+=(prog[i]||[0])[0];
+  const b=btn(r,img('BHINYDGOFJWRSUVKXQ235'[a])+'<br><b>'+t[0]+'</b><br>40 level<br>★ '+got+'/120',()=>levels(a));b.className='arena';b.style.background='linear-gradient('+t[1]+','+t[2]+')'});
  btn(m,'Kembali',home)};
 levels=a=>{state='menu';const r=menu(TH[a][0]);r.className='grid';
  for(let n=0;n<40;n++){const i=a*40+n,p=prog[i]||[0,0],ok=unlocked(i);const b=btn(r,ok?'<b>'+(n+1)+(n==29||n==39?' 👑':'')+'</b><br>'+'★'.repeat(p[0])+'☆'.repeat(3-p[0])+'<br><small>'+p[1]+'</small>':'🔒<br><small>'+(n+1)+'</small>',()=>play(i));b.disabled=!ok}
  btn($('menu'),'Kembali',lobby)};
-scores=()=>{const d=panel('Skor tertinggi',Object.keys(prog).filter(i=>i<720).map(i=>'<label><span>'+TH[i/40|0][0]+' '+(i%40+1)+'</span><span>'+'★'.repeat(prog[i][0])+' '+prog[i][1]+'</span></label>').join('')||'<p>Menangkan satu level untuk mencatat skor.</p>');btn(d,'Kembali',home)};
+scores=()=>{const d=panel('Skor tertinggi',Object.keys(prog).filter(i=>i<840).map(i=>'<label><span>'+TH[i/40|0][0]+' '+(i%40+1)+'</span><span>'+'★'.repeat(prog[i][0])+' '+prog[i][1]+'</span></label>').join('')||'<p>Menangkan satu level untuk mencatat skor.</p>');btn(d,'Kembali',home)};
 const oldSettings=settings;
 settings=back=>{oldSettings(back);const d=$('menu').querySelector('.panel'),l=document.createElement('label');l.innerHTML='Buka semua level<input type="checkbox">';const k=l.lastChild;k.checked=!!cfg.all;
  k.oninput=e=>{e.stopPropagation();cfg.all=k.checked?1:0;try{localStorage.avrs=JSON.stringify(cfg)}catch(x){}};d.insertBefore(l,d.lastChild)};
@@ -533,7 +540,7 @@ const step6=step;step=()=>{step6();if(paused||edit||state!='play')return;
 const draw6=draw;draw=()=>{draw6();if(edit||state!='play')return;
  g.save();g.translate(0,560);g.scale(Z,Z);g.translate(-cam,-560);
  for(const t of[...things,...(fly?fly.list:[])])if(t.bubble)el(t.position.x,t.position.y,34,34,'#ff9ad644');g.restore();
- if(drag){g.fillStyle='#d9363ecc';g.fillRect(0,515,1000,45);text('✖ Tarik ke sini untuk batal',500,545,22)}};
+ };
 /* zoom: cubit atau roda mouse */
 const zoom=z=>{Z=Math.max(.5,Math.min(2,z));cam=Math.max(0,Math.min(cam,WW-1000/Z));back=false};
 const fingers=new Map();let pinch=0,z0=1;
@@ -709,7 +716,7 @@ const finish10=finish;finish=r=>{finish10(r);if(r=='win'&&!testing){const n=200*
 const backBtn=(d,fn)=>btn(d,'Kembali',fn);
 function shop(ret){const d=panel('Kartu (koin '+cfg.coin+')','<p>100 karakter, harga 50 koin untuk sekali pakai. Pakai lewat tombol 🃏 saat bermain.</p><div class="cards"></div>'),l=d.querySelector('.cards');
  for(const id of CARD)btn(l,img(id)+'<small>'+BIRD[id][0]+'<br>50 koin · punya '+(cfg.inv[id]|0)+'</small>',()=>{if(cfg.coin<50)return;cfg.coin-=50;give(id);store();const y=$('menu').scrollTop;shop(ret);$('menu').scrollTop=y}).disabled=cfg.coin<50;backBtn(d,ret)}
-function guide(ret){const d=panel('Panduan burung','<p>Tarik burung di ketapel, lihat garis bidik, lalu lepas. Ketuk layar saat terbang untuk memakai skill. Tarik ke area merah untuk batal.</p>'+BASE.map(k=>'<p>'+img(k)+' <b>'+BIRD[k][0]+'</b>: '+BIRD[k][3].replace('Ketuk layar: ','')+'</p>').join(''));backBtn(d,ret)}
+function guide(ret){const d=panel('Panduan burung','<p>Tarik burung di ketapel, lihat garis bidik, lalu lepas. Ketuk layar saat terbang untuk memakai skill. Tarik lurus ke bawah untuk batal.</p>'+BASE.map(k=>'<p>'+img(k)+' <b>'+BIRD[k][0]+'</b>: '+BIRD[k][3].replace('Ketuk layar: ','')+'</p>').join(''));backBtn(d,ret)}
 function picker(ret){const d=panel('Pilih burung','<p>Dipakai untuk semua giliran di level.</p><div class="cards"></div>'),l=d.querySelector('.cards');
  for(const k of['',...BASE])btn(l,k?img(k)+'<small>'+BIRD[k][0]+'</small>':'Sesuai urutan level',()=>{cfg.pick=k;store();picker(ret)},(cfg.pick||'')==k);backBtn(d,ret)}
 function awards(ret){const win=Object.keys(prog).length;const d=panel('Pencapaian',[['Pertama kali buka game',1,cfg.first],['Menang pertama',win>0],['Menang 10 level',win>9],['Raih 3 bintang',Object.values(prog).some(p=>p[0]==3)],['Punya kartu',Object.keys(cfg.inv).length>0],['Kumpulkan 1000 koin',cfg.coin>=1000],['Login 7 hari',cfg.days>6]].map(([n,ok,info])=>{if(ok&&!cfg.got[n])cfg.got[n]=info||new Date().toLocaleString('id-ID');return'<p>'+(cfg.got[n]?'🏆':'🔒')+' <b>'+n+'</b><br><small></small></p>'}).join(''));
@@ -881,7 +888,7 @@ const keepState=()=>{const s={eng,things,queue,cur,state,age,fly,score,fx,level,
 function stageDemo(k){const base=BIRD[k][4]||k,m=MATNO[INFO[base][0]],h=x=>house(x,m<3?m:1,0).map(o=>m==3&&o[0][0]!='f'?[o[0][0]+'3',o[1],o[2]]:o);
  const o=[...h(640),...h(790)];if(base=='N')o.push(...h(420));if(base=='Z')o.push(['s0',560,470]);
  edit=live=false;level=-1;testing=true;demoOn=true;Z=1;
- load(base,o,{K:15,Z:15,X:16,L:3,F:8,R:11,U:13,E:13,Q:17}[base]??0,1000);
+ load(base,o,{K:15,Z:15,X:16,L:3,F:8,R:11,U:13,E:13,Q:17,2:18,3:19}[base]??0,1000);
  if(INFO[base][0]=='Kayu terbakar')things.forEach(ignite);
  cur.t=1;cur.x=75;cur.y=425;const mine=eng;
  setTimeout(()=>{if(demoOn&&eng===mine&&cur){launch();if(k!=base)fly.skin=k}},700)}
@@ -930,6 +937,181 @@ shop=(ret,page=0)=>{const d=panel('Shop kartu','<p><b>Koin: '+cfg.coin+'</b>. Ke
  for(const id of page?CARD.slice(page*20-20,page*20):CARD.slice(100))btn(l,img(id)+'<small>'+BIRD[id][0]+'<br>50 koin · punya '+(cfg.inv[id]|0)+'</small>',()=>watch(id,()=>shop(ret,page),1)).classList.add('kartu');
  const r=document.createElement('div');r.className='bar';d.append(r);['Semua burung','Ninja','Raja','Koboi','Bajak','Sihir'].forEach((n,i)=>btn(r,n,()=>shop(ret,i),page==i).classList.toggle('sel',page==i));backBtn(d,ret)};
 LOG.push(['30-12-2026','v15','Semua burung bisa dibeli di Shop.']);
+/* v16: ikon dan HUD */
+const FA={'▶':'play','↻':'rotate-right','☰':'bars','⚙':'gear','⌂':'house','🔊':'volume-high','🔇':'volume-xmark','🛒':'cart-shopping','📅':'calendar-days','⋯':'ellipsis','✎':'pen'};
+const fa=n=>'<i class="fa-solid fa-'+n+'"></i>';
+const btn16=btn;btn=(box,html,...r)=>btn16(box,window.FontAwesome&&FA[html]?fa(FA[html]):html,...r);
+const hud=document.createElement('div');hud.id='hud';stage.append(hud);hud.append($('pause'),swap);
+const hudBtn=(icon,label,fallback,fn)=>{const b=document.createElement('button');b.innerHTML=window.FontAwesome?fa(icon):fallback;b.title=label;b.setAttribute('aria-label',label);b.onclick=()=>{snd('tap');fn()};hud.append(b);return b};
+if(window.FontAwesome){$('pause').innerHTML=fa('pause');swap.innerHTML=fa('rotate')}
+const cardBtn=hudBtn('clone','Kartu','🃏',()=>hand()),infoBtn=hudBtn('circle-info','Panduan burung','❔',()=>levelGuide(false));
+const ui16=ui;ui=()=>{ui16();cardBtn.hidden=infoBtn.hidden=edit;$('top').hidden=!edit;if(!edit)$('top').textContent=''};
+LOG.push(['30-12-2026','v16','Tombol kartu dan panduan di samping ganti burung, ikon Font Awesome, tampilan lebih kecil di HP.']);
+/* v17: zoom, cinta, lubang hitam */
+for(const[ic,label,m,t]of[['magnifying-glass-plus','Perbesar',1.2,'+'],['magnifying-glass-minus','Perkecil',1/1.2,'−']]){const b=hudBtn(ic,label,t,()=>zoom(Z*m));b.classList.add('zm')}
+const ui17=ui;ui=()=>{ui17();for(const b of hud.querySelectorAll('.zm'))b.hidden=edit};
+Object.assign(BIRD,{'2':['Cinta','#ff4d79',2.5,'Otomatis memilih satu rubah dan menembaknya'],'3':['Lubang Hitam','#5b2a91',2.5,'Ketuk layar: sedot lalu lempar ke bangunan terdekat']});
+Object.assign(MARK,{'2':'💘','3':'🌀'});BASE.push('2','3');
+Object.assign(INFO,{'2':['Kayu','Setelah meluncur, ia memilih rubah terdekat dan menembakkan panah hati sendiri. Tidak perlu diketuk.'],'3':['Kayu','Membuat lubang hitam yang menyedot benda, lalu melemparnya ke bangunan terdekat.']});AT['3']=560;
+['2','3'].forEach((k,i)=>{const id='@'+(127+i);CARD.push(id);Object.defineProperty(BIRD,id,{value:[BIRD[k][0],BIRD[k][1],BIRD[k][2],BIRD[k][3],k,'']})});
+TH.push(['Taman Hati','#ff9ec4','#ffeef5','#ff7fa8','#6fae5f'],['Lubang Hitam','#04020c','#241047','#2a1a4a','#3a2a5a']);
+for(const[a,th,k]of[[18,18,'2'],[19,19,'3']])for(let i=a*40;i<a*40+40;i++){const l=gen(2,i%40,i*3571+11);l[0]=[...l[0]].map((q,j)=>j%2?q:k).join('');l[2]=th;LEVELS[i]=l}
+const ability17=ability;ability=()=>{if(fly&&fly.k=='2')return;const b=fly&&fly.list[0];if(!b||fly.used||fly.k!='3')return ability17();
+ fly.used=true;snd('skill');const p={x:b.position.x+40,y:Math.min(b.position.y,380)};fly.hole={...p,t:70,list:near(p,230).filter(t=>!t.isStatic)}};
+const step17=step;step=()=>{step17();if(paused||edit||state!='play'||!fly)return;const b=fly.list[0];
+ if(fly.k=='2'&&b&&!fly.used&&fly.t>28){const f=things.filter(t=>t.k[0]=='f').sort((m,n)=>Math.abs(m.position.x-b.position.x)-Math.abs(n.position.x-b.position.x))[0];if(f){fly.used=true;fly.love={x:b.position.x,y:b.position.y,to:f};snd('skill')}}
+ const h=fly.love;if(h){const q=h.to.position,dx=q.x-h.x,dy=q.y-h.y,d=Math.hypot(dx,dy);if(h.to.dead)fly.love=null;else if(d<20){puff(q,'#ff4d79',25);hurt(h.to,30);fly.love=null}else{h.x+=dx/d*11;h.y+=dy/d*11;fx.push({x:h.x,y:h.y,vx:0,vy:-1,l:12,c:'#ff9ec4'})}}
+ const o=fly.hole;if(o){fly.slow=0;o.t--;const list=o.list.filter(t=>!t.dead);
+  if(o.t>0)for(const t of list)Body.setVelocity(t,{x:(o.x-t.position.x)*.09,y:(o.y-t.position.y)*.09});
+  else{const goal=things.filter(t=>!list.includes(t)&&!'sgd'.includes(t.k[0])).sort((m,n)=>Math.hypot(m.position.x-o.x,m.position.y-o.y)-Math.hypot(n.position.x-o.x,n.position.y-o.y))[0],q=goal?goal.position:{x:o.x+200,y:GY},dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy)||1;
+   for(const t of list){Body.setVelocity(t,{x:dx/d*16*S,y:dy/d*16*S-2*S});t.power=2}shake=12;snd('boom');fly.hole=null}}};
+const draw17=draw;draw=()=>{draw17();if(edit||!fly||state!='play')return;g.save();g.translate(0,560);g.scale(Z,Z);g.translate(-cam,-560);
+ const o=fly.hole,h=fly.love;if(o){for(let i=0;i<4;i++){g.strokeStyle=['#b98bff','#5b2a91','#ff8fdc','#7fe3ff'][i];g.lineWidth=5;g.beginPath();const a=-o.t*.2+i*1.57;g.arc(o.x,o.y,30+i*9,a,a+4);g.stroke()}el(o.x,o.y,26,26,'#000')}
+ if(h)text('💘',h.x,h.y+8,30);g.restore()};
+const scene17=scene;scene=()=>{scene17();if(theme<18||theme>19)return;g.lineWidth=2;g.strokeStyle='#2b1c33';const T=performance.now()/1000;
+ if(theme==18)for(let i=0;i<8;i++){const x=((i*170-cam*.6)%1360+1360)%1360-150,y=330+i%3*40;g.strokeStyle='#3f8a4a';g.lineWidth=7;g.beginPath();g.moveTo(x,GY);g.quadraticCurveTo(x+Math.sin(T+i)*14,y+70,x,y);g.stroke();el(x+16,y+90,18,8,'#57a85a',false);text('💗',x,y+12,44+i%3*10)}
+ else{for(let i=0;i<60;i++)el((i*131)%1000,(i*59)%460,1.3,1.3,'#fff',false);for(let i=5;i>0;i--){g.strokeStyle=i%2?'#b98bff88':'#ff8fdc66';g.lineWidth=8;g.beginPath();g.ellipse(760-cam*.1,140,i*34,i*13,-.3,T*(6-i)*.4,T*(6-i)*.4+5);g.stroke()}el(760-cam*.1,140,30,22,'#000',false)}
+ g.lineWidth=2;g.strokeStyle='#2b1c33'};
+/* batal: tarik lurus ke bawah */
+const aimOff=()=>cur&&cur.y-SY>50&&Math.abs(cur.x-SX)<(cur.y-SY)*.5;
+LOG.push(['30-12-2026','v17','Tombol zoom, batal tembak dengan tarik ke bawah, arena Taman Hati dan Lubang Hitam, burung Cinta dan Lubang Hitam.']);
+/* v18: white hole, jeda ringkas */
+Object.assign(BIRD,{'4':['White Hole','#f4f6ff',2.5,'Ketuk layar: pindai, pilih 3 benda, lalu lemparkan']});MARK['4']='⚪';BASE.push('4');INFO['4']=['Kayu','Waktu berhenti sebentar. Ketuk sampai 3 benda, lalu semuanya dilempar ke rubah. Kalau tidak memilih, dipilih acak.'];AT['4']=520;
+CARD.push('@129');Object.defineProperty(BIRD,'@129',{value:['White Hole','#f4f6ff',2.5,BIRD['4'][3],'4','']});
+const valid18=valid;valid=s=>!!s&&typeof s.b=='string'&&valid18({...s,b:s.b.replace(/4/g,'B')});
+for(let i=760;i<800;i++)LEVELS[i][0]=[...LEVELS[i][0]].map((q,j)=>j%4==1?'4':q).join('');
+const movable=()=>things.filter(t=>!t.isStatic&&t.k[0]!='f');
+function throwPicked(){const P=fly.pick;fly.pick=null;const rest=movable().filter(t=>!P.list.includes(t)).sort(()=>Math.random()-.5),list=[...P.list,...(P.list.length?[]:rest.slice(0,3))],g0=.278*S*S;
+ for(const t of list){const f=things.filter(q=>q.k[0]=='f').sort((a,b)=>Math.abs(a.position.x-t.position.x)-Math.abs(b.position.x-t.position.x))[0];if(!f)break;const T=40,dx=f.position.x-t.position.x,dy=f.position.y-t.position.y;puff(t.position,'#fff',16);Body.setVelocity(t,{x:dx/T,y:dy/T-g0*T/2});t.power=3.5}
+ snd('boom');shake=10}
+const ability18=ability;ability=()=>{if(!fly||fly.used||fly.k!='4'||!fly.list[0])return ability18();fly.used=true;snd('skill');fly.pick={list:[],t:demoOn?50:420}};
+const step18=step;step=()=>{const P=fly&&fly.pick;if(P&&!paused&&state=='play'){if(--P.t<=0||P.list.length>=Math.min(3,movable().length))throwPicked();return}step18()};
+stage.addEventListener('pointerdown',e=>{const P=fly&&fly.pick;if(!P||e.target!==c)return;const[x,y]=pos(e),d=t=>Math.hypot(t.position.x-x-cam,t.position.y-y),t=movable().sort((a,b)=>d(a)-d(b))[0];if(t&&d(t)<55){e.stopPropagation();if(!P.list.includes(t)){P.list.push(t);snd('tap')}}},true);
+const draw18=draw;draw=()=>{draw18();const P=fly&&fly.pick;if(!P||edit)return;g.save();g.translate(0,560);g.scale(Z,Z);g.translate(-cam,-560);
+ const b=fly.list[0];if(b){el(b.position.x,b.position.y,42+P.t%12,42+P.t%12,'#ffffff55',false)}
+ for(const t of movable()){const n=P.list.indexOf(t);g.strokeStyle=n<0?'#ffffffaa':'#ffcf33';g.lineWidth=n<0?2:5;g.beginPath();g.arc(t.position.x,t.position.y,32,0,7);g.stroke();if(n>=0)text(n+1,t.position.x,t.position.y+8)}g.restore();
+ text('Pilih benda '+P.list.length+'/3 ('+Math.ceil(P.t/60)+')',500,80,28)};
+document.head.insertAdjacentHTML('beforeend','<style>html #menu.side{width:124px!important;padding:6px!important;gap:4px!important;overflow:hidden}html #menu.side .bar{display:grid;grid-template-columns:1fr 1fr;gap:6px!important;margin:0}html #menu.side button.round{width:44px!important;height:44px!important;margin:0 0 4px}</style>');
+LOG.push(['30-12-2026','v18','Burung White Hole dan menu jeda ringkas tanpa gulir.']);
+/* v19: salin white hole, tukang koran */
+throwPicked=()=>{const P=fly.pick,b=fly.list[0];fly.pick=null;const list=P.list.length?P.list:movable().sort(()=>Math.random()-.5).slice(0,3),g0=.278*S*S;
+ list.forEach((t,i)=>{const o=b?b.position:t.position,c2=make([t.k,o.x+30,Math.max(30,o.y-i*45),0,t.z||1]);c2.drawn=true;c2.power=3.5;const f=things.filter(q=>q.k[0]=='f').sort((m,n)=>Math.hypot(m.position.x-o.x,m.position.y-o.y)-Math.hypot(n.position.x-o.x,n.position.y-o.y))[0];if(!f)return;const T=40+i*4;Body.setVelocity(c2,{x:(f.position.x-c2.position.x)/T,y:(f.position.y-c2.position.y)/T-g0*T/2});things.push(c2);Composite.add(eng.world,c2);puff(c2.position,'#fff',16)});snd('boom');shake=10};
+INFO['4']=['Kayu','Waktu berhenti sebentar. Ketuk sampai 3 benda, lalu salinannya dilempar ke rubah terdekat. Benda aslinya tetap di tempat.'];
+Object.assign(BIRD,{'5':['Tukang Koran','#d8b48a',2.5,'Ketuk titik sasaran: lempar 3 koran']});MARK['5']='📰';BASE.push('5');INFO['5']=['Kayu','Ketuk bangunan yang mau diserang. Tiga koran meluncur ke sana, lalu masing-masing pecah jadi 4 sampai 6 potongan.'];AT['5']=480;
+CARD.push('@130');Object.defineProperty(BIRD,'@130',{value:['Tukang Koran','#d8b48a',2.5,BIRD['5'][3],'5','']});
+const valid19=valid;valid=s=>!!s&&typeof s.b=='string'&&valid19({...s,b:s.b.replace(/5/g,'B')});
+TH.push(['Dunia Koran','#d9d4c5','#f3efe2','#b9b4a6','#8f8a7e']);
+for(let i=800;i<840;i++){const l=gen(2,i%40,i*2903+5);l[0]=[...l[0]].map((q,j)=>j%2?q:'5').join('');l[2]=20;LEVELS[i]=l}
+let news=[],bits=[];
+const load19=load;load=(...a)=>{news=[];bits=[];load19(...a)};
+const ability19=ability;ability=()=>{const b=fly&&fly.list[0];if(!b||fly.used||fly.k!='5')return ability19();fly.used=true;snd('skill');if(demoOn)tap={x:700,y:440};
+ for(let i=0;i<3;i++){const T=24+i*7;news.push({x:b.position.x,y:b.position.y,vx:(tap.x+(i-1)*35-b.position.x)/T,vy:(tap.y-b.position.y)/T-.09*T,t:T,a:0})}};
+const burst=n=>{const m=4+(Math.random()*3|0);for(let i=0;i<m;i++){const a=i/m*6.28+Math.random();bits.push({x:n.x,y:n.y,vx:Math.cos(a)*6,vy:Math.sin(a)*6-1,l:28,a})}for(const t of near(n,45))hurt(t,6);puff(n,'#eee',10);snd('pop')};
+const step19=step;step=()=>{step19();if(paused||edit||state!='play')return;
+ for(const n of news){n.x+=n.vx;n.y+=n.vy+=.18;n.a+=.25;if(--n.t<=0||near(n,26)[0]||n.y>GY){burst(n);n.done=true}}news=news.filter(n=>!n.done);
+ for(const q of bits){q.l--;q.x+=q.vx;q.y+=q.vy+=.2;q.a+=.4;const t=near(q,24)[0];if(t){q.l=0;hurt(t,4);if(!t.isStatic)Body.setVelocity(t,{x:q.vx*.6,y:q.vy*.6})}}bits=bits.filter(q=>q.l>0)};
+const paper=(x,y,a,w,h)=>at(x,y,a,1,()=>{g.fillStyle='#f6f3ea';g.fillRect(-w/2,-h/2,w,h);g.strokeRect(-w/2,-h/2,w,h);g.fillStyle='#55524a';for(let j=-h/2+4;j<h/2-3;j+=5)g.fillRect(-w/2+4,j,w-8,2)});
+const draw19=draw;draw=()=>{draw19();if(edit)return;g.save();g.translate(0,560);g.scale(Z,Z);g.translate(-cam,-560);for(const n of news)paper(n.x,n.y,n.a,28,20);for(const q of bits)paper(q.x,q.y,q.a,12,9);g.restore()};
+const thing19=thing;thing=(k,x,y,a=0,hurt,z=1)=>{if(theme!=20||!'apk'.includes(k[0])||k[1]=='3')return thing19(k,x,y,a,hurt,z);const[w,h]=SIZE[k[0]];paper(x,y,a,w*z,h*z);if(hurt)text('✂',x,y+6,18)};
+const scene19=scene;scene=()=>{scene19();if(theme!=20)return;g.fillStyle='#6f6a5e55';for(let c2=0;c2<6;c2++){const x=((c2*200-cam*.3)%1200+1200)%1200-100;g.fillRect(x,60,150,14);for(let j=90;j<420;j+=14)g.fillRect(x,j,150-(j*7+c2*31)%50,4)}};
+LOG.push(['30-12-2026','v19','White Hole menyalin benda, burung Tukang Koran, arena Dunia Koran.']);
+/* v20: big bang */
+const BB='@131';
+Object.defineProperty(BIRD,'6',{value:['Big Bang','#2a0f5e',4,'Ketuk layar: sedot semua, putar waktu, panggil pasukan']});Object.defineProperty(BIRD,BB,{value:['Big Bang','#2a0f5e',4,BIRD['6'][3],'6','']});CARD.push(BB);MARK['6']='🌌';INFO['6']=['Kayu','Menyedot semua bangunan, memutar waktu, memanggil 30 burung, lalu menghabisi rubah dengan 3 bintang.'];AT['6']=450;
+let bb=null;
+const load20=load;load=(...a)=>{bb=null;load20(...a)};
+const isFox=t=>t.k[0]=='f',spot=p=>{cam=p.x-500/Z};
+const ability20=ability;ability=()=>{const b=fly&&fly.list[0];if(!b||fly.used||fly.k!='6')return ability20();snd('boom');
+ bb={p:0,t:0,x:b.position.x,y:b.position.y,skin:fly.skin||'6',specs:things.map(t=>t.spec).filter(Boolean),z:Z,army:[],stars:[]};
+ Composite.remove(eng.world,b);fly=null;for(const t of things)if(isFox(t))t.hp=Infinity};
+const go=p=>{bb.p=p;bb.t=0;snd('skill')};
+const rebuild=only=>{for(const t of[...things])if(!only||isFox(t))Composite.remove(eng.world,t);things=things.filter(t=>only&&!isFox(t));const add=bb.specs.filter(s=>!only||s[0][0]=='f').map(make);Composite.add(eng.world,add);things.push(...add);for(const t of add)puff(t.position,'#9fe4ff',5);shake=12};
+const step20=step;step=()=>{const B=bb;if(!B)return step20();if(paused||state!='play')return;B.t++;Engine.update(eng,1000/60);booms=[];
+ const fox=things.filter(isFox).sort((m,n)=>Math.abs(m.position.x-B.x)-Math.abs(n.position.x-B.x))[0];
+ if(B.p==0){B.y+=(400-B.y)*.08;for(const t of[...things])if(!isFox(t)){const q=t.position;Body.setPosition(t,{x:q.x+(B.x-q.x)*.07,y:q.y+(B.y-q.y)*.07});Body.setVelocity(t,{x:0,y:0});if(Math.hypot(q.x-B.x,q.y-B.y)<45){Composite.remove(eng.world,t);things=things.filter(o=>o!==t)}}spot(B);if(B.t>110)go(1)}
+ else if(B.p==1){Z+=(2-Z)*.08;spot(B);if(B.t>60)go(2)}
+ else if(B.p==2){if(fox){B.x+=(fox.position.x-75-B.x)*.05;B.y+=(Math.min(440,fox.position.y)-B.y)*.05}spot(B);if(B.t>170){rebuild();go(3)}}
+ else if(B.p==3){Z+=(1-Z)*.1;cam+=(Math.max(0,Math.min(WW-1000,B.x-500))-cam)*.1;B.y+=(230-B.y)*.08;
+  if(B.t>40&&B.t%6==0&&B.army.length<30&&(B.made|0)<30){B.made=(B.made|0)+1;B.army.push({x:cam-30,y:60+Math.random()*300,k:BASE[Math.random()*BASE.length|0]})}
+  for(const a of B.army){const t=[...things].sort((m,n)=>Math.hypot(m.position.x-a.x,m.position.y-a.y)-Math.hypot(n.position.x-a.x,n.position.y-a.y)).find(t=>!'sgd'.includes(t.k[0]));if(!t){a.done=1;continue}const dx=t.position.x-a.x,dy=t.position.y-a.y,d=Math.hypot(dx,dy)||1;if(d<30){a.done=1;puff(a,'#ffd32a',8);hurt(t,14);if(!t.dead)Body.setVelocity(t,{x:dx/d*6,y:-3})}else{a.x+=dx/d*13;a.y+=dy/d*13}}B.army=B.army.filter(a=>!a.done);
+  if(B.t>420||(B.made>=30&&!B.army.length)){for(const t of things.filter(isFox))kill(t);B.army=[];B.stars=[0,1,2].map(i=>({x:cam+380+i*120,y:220}));go(4)}}
+ else if(B.p==4){if(B.t>60){const s=B.stars.find(s=>!s.got);if(s){B.x+=(s.x-B.x)*.15;B.y+=(s.y-B.y)*.15;if(Math.hypot(s.x-B.x,s.y-B.y)<20){s.got=1;snd('tap')}}else{rebuild(true);for(const t of things)if(isFox(t))t.hp=Infinity;go(5)}}}
+ else if(B.p==5){B.x+=(cam+200-B.x)*.08;B.y+=(250-B.y)*.08;if(B.t>60){const f=things.filter(isFox);B.stars.forEach((s,i)=>{s.x=B.x;s.y=B.y;s.got=0;s.to=(f[i%f.length]||{position:{x:B.x+400,y:470}}).position});go(6)}}
+ else if(B.p==6){for(const s of B.stars){if(s.got)continue;const dx=s.to.x-s.x,dy=s.to.y-s.y,d=Math.hypot(dx,dy);if(d<18){s.got=1;puff(s.to,'#ffd32a',30);shake=12;snd('boom')}else{s.x+=dx/d*Math.min(d,11);s.y+=dy/d*Math.min(d,11)}}
+  if(B.stars.every(s=>s.got)){for(const t of things.filter(isFox))kill(t);go(7)}}
+ else if(B.t>50){Z=B.z;bb=null;queue=['B','B'];cur=null;cam=Math.max(0,Math.min(cam,WW-1000));finish('win')}};
+const star=(x,y,r)=>{const p=[];for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;p.push(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.lineWidth=3;g.strokeStyle='#2b1c33';poly('#ffd32a',...p)};
+const draw20=draw;draw=()=>{draw20();const B=bb;if(!B||edit)return;g.save();g.translate(0,560);g.scale(Z,Z);g.translate(-cam,-560);
+ if(B.p<1)for(let i=0;i<4;i++){g.strokeStyle=['#b98bff','#ff8fdc','#7fe3ff','#fff'][i];g.lineWidth=5;g.beginPath();g.arc(B.x,B.y,40+i*18,-B.t*.2+i,-B.t*.2+i+4);g.stroke()}
+ bird(B.skin,B.x,B.y,0);for(const a of B.army)bird(a.k,a.x,a.y,Math.sin(B.t*.3)*.3);
+ if(B.p==2&&B.t>70){text('👋',B.x+30+Math.sin(B.t*.35)*8,B.y-12,30);text('Dadah~',B.x+10,B.y-52,22)}
+ for(const s of B.stars)if(!s.got)star(s.x,s.y,28);else if(B.p==4||B.p==5)star(B.x-36+B.stars.indexOf(s)*36,B.y-45,13);g.restore();
+ const msg=['BIG BANG!','','','Waktu diputar…','','','',''][B.p];if(msg)text(msg,500,100,46)};
+shop=(ret,page=0)=>{const d=panel('Shop kartu','<p><b>Koin: '+cfg.coin+'</b>. Ketuk burung untuk melihat demo dan membelinya.</p><div class="cards"></div>'),l=d.querySelector('.cards');
+ for(const id of page?CARD.slice(page*20-20,page*20):[BB,...CARD.slice(100).filter(i=>i!=BB)])btn(l,img(id)+'<small>'+BIRD[id][0]+'<br>'+(id==BB?3000:50)+' koin · punya '+(cfg.inv[id]|0)+'</small>',()=>watch(id,()=>shop(ret,page),1)).classList.add('kartu');
+ const r=document.createElement('div');r.className='bar';d.append(r);['Semua burung','Ninja','Raja','Koboi','Bajak','Sihir'].forEach((n,i)=>btn(r,n,()=>shop(ret,i),page==i).classList.toggle('sel',page==i));backBtn(d,ret)};
+const watch20=watch;watch=(k,ret,buy)=>{if(k!=BB||!buy)return watch20(k,ret,buy);watch20(k,ret,0);const label=()=>'Beli 3000 koin (punya '+(cfg.inv[k]|0)+', koin '+cfg.coin+')',b=btn($('menu').querySelector('.panel'),label(),()=>{if(cfg.coin<3000)return;cfg.coin-=3000;give(k);store();b.textContent=label();b.disabled=cfg.coin<3000});b.disabled=cfg.coin<3000};
+document.head.insertAdjacentHTML('beforeend','<style>#menu.end{background:radial-gradient(circle,#ffd32a55,#120a3add 70%)!important;overflow:hidden}#menu.end h2{font-size:52px!important;color:#ffd32a;animation:pop .7s}#menu.end .panel{background:linear-gradient(#fffbe8,#ffe39a);box-shadow:0 0 40px #ffd32a;animation:naik .6s;max-height:80vh;overflow:auto}#menu.end .panel p:first-child{color:#f5a700;-webkit-text-stroke:2px #7a3b00;animation:kedip .8s infinite alternate}#menu.end::before{content:"🎉 ⭐ ✨ 🎊 ⭐ ✨ 🎉";position:fixed;top:-40px;left:0;right:0;font-size:28px;word-spacing:6vw;white-space:nowrap;animation:jatuh 3s linear infinite}@keyframes naik{from{transform:translateY(80px) scale(.7);opacity:0}}@keyframes kedip{to{transform:scale(1.12)}}@keyframes jatuh{to{transform:translateY(110vh)}}@media(max-height:520px){#menu.end h2{font-size:26px!important}#menu.end .panel button{display:inline-block!important;width:auto!important;margin:3px!important}}</style>');
+LOG.push(['30-12-2026','v20','Burung Big Bang (2500 koin) dengan adegan spesial, layar menang baru.']);
+/* v21: big bang menembus batas */
+const cine=()=>$('cine'),drop21=()=>cine()?.remove();
+const load21=load;load=(...a)=>{drop21();load21(...a)};
+const REAL='BEFJWRLHSUVZK';
+function skillOf(a){const p={x:a.x,y:a.y};pops.push({...p,n:' '+BIRD[a.k][0],l:40});
+ if(REAL.includes(a.k)){const b=Bodies.circle(p.x,p.y,16);Body.setVelocity(b,{x:4,y:2});fly={k:a.k,list:[b],b,t:0,slow:0};ability();fly=null}
+ else{const c2=BIRD[a.k][1];for(let i=0;i<26;i++)fx.push({x:p.x,y:p.y,vx:Math.random()*14-7,vy:Math.random()*-9+2,l:36,c:c2});beams.push({c:c2,w:6,l:14,pts:Array.from({length:17},(_,i)=>({x:p.x+55*Math.cos(i/16*6.29),y:p.y+55*Math.sin(i/16*6.29)}))});shake=8;snd('pop');
+  for(const t of near(p,90)){hurt(t,14);if(!t.dead&&!t.isStatic)Body.setVelocity(t,{x:(t.position.x-p.x)/8,y:-5})}}}
+const immune=()=>{for(const t of things)if(t.k[0]=='f'){t.hp=Infinity;t.fire=0;t.ice=false}};
+function panelCine(){drop21();const d=document.createElement('div');d.id='cine';d.innerHTML='<div class="box"><h2>Menang!</h2><p class="st"><span>★</span><span>★</span><span>★</span></p><p>Skor <b>0</b></p><button>↻ Ulangi</button></div><img class="hero" alt="Big Bang" src="'+icon('6')+'">';document.body.append(d)}
+const goto21=(el2,dy=0)=>{const h=cine()?.querySelector('.hero');if(!h||!el2)return;const r=el2.getBoundingClientRect();h.style.left=r.x+r.width/2-45+'px';h.style.top=r.y+r.height/2-45+dy+'px'};
+const step21=step;step=()=>{const B=bb;if(!B||B.p<3)return step21();if(paused||state!='play')return;B.t++;const go2=p=>{B.p=p;B.t=0;snd('skill')},foxes=things.filter(t=>t.k[0]=='f');
+ Engine.update(eng,1000/60);beams=beams.filter(q=>q.l-->0);booms=[];
+ if(B.p==3){immune();Z+=(1-Z)*.1;cam+=(Math.max(0,Math.min(WW-1000,B.x-500))-cam)*.1;B.y+=(230-B.y)*.08;B.made|=0;
+  if(B.t>30&&B.t%9==0&&B.made<30)B.army.push({x:cam-30,y:60+Math.random()*240,k:BASE[B.made++%BASE.length]});
+  for(const a of B.army){const list=things.filter(t=>!'sgd'.includes(t.k[0])),t=list[Math.floor(a.k.charCodeAt(0))%(list.length||1)],q=t?t.position:{x:cam+700,y:440},dx=q.x-a.x,dy=q.y-a.y,d=Math.hypot(dx,dy)||1;if(d<50){a.done=1;skillOf(a)}else{a.x+=dx/d*12;a.y+=dy/d*12}}
+  B.army=B.army.filter(a=>!a.done);immune();if(B.made>=30&&!B.army.length&&!B.wait)B.wait=B.t+70;if(B.wait&&B.t>B.wait){const f=foxes.length?foxes:[{position:{x:cam+700,y:430}}];B.hole={x:B.x,y:B.y,tx:f.reduce((s,t)=>s+t.position.x,0)/f.length,ty:360};go2(4)}}
+ else if(B.p==4){const h=B.hole;h.x+=(h.tx-h.x)*.07;h.y+=(h.ty-h.y)*.07;if(B.t>45){for(const t of things)if(!t.isStatic){Body.setVelocity(t,{x:(h.x-t.position.x)*.08,y:(h.y-t.position.y)*.08});if(Math.hypot(h.x-t.position.x,h.y-t.position.y)<50){if(t.k[0]=='f'){t.hp=0;kill(t)}else{Composite.remove(eng.world,t);things=things.filter(o=>o!==t)}}}}
+  if(B.t>140){for(const t of things.filter(t=>t.k[0]=='f')){t.hp=0;kill(t)}B.hole=null;B.real=score;panelCine();go2(5)}}
+ else if(B.p==5){const d=cine();if(!d){go2(8);return}const n=d.querySelector('b');
+  if(B.t<70)n.textContent=Math.round(B.real*B.t/70);
+  if(B.t==70)goto21(n);
+  if(B.t>110&&B.t<230){score=B.t>215?999999999:Math.floor(Math.random()*999999999);n.textContent=score;d.querySelector('.box').classList.add('glitch');if(B.t%8==0)snd('tap')}
+  if(B.t==230){n.textContent='999999999';d.querySelector('h2').textContent='BATAS DUNIA TERLEWATI!';d.querySelector('.box').classList.remove('glitch');snd('boom')}
+  const stars21=d.querySelectorAll('.st span');for(let i=0;i<3;i++){if(B.t==280+i*40)goto21(stars21[i]);if(B.t==305+i*40){stars21[i].style.visibility='hidden';snd('tap')}}
+  const btn21=d.querySelector('button');if(B.t==410)goto21(btn21,-20);
+  if(B.t>445&&B.t<580&&B.t%27==0){goto21(btn21,6);btn21.classList.add('press');d.classList.add('rewind');snd('skill')}
+  if(B.t>445&&B.t%27==13){goto21(btn21,-20);btn21.classList.remove('press');d.classList.remove('rewind')}
+  if(B.t>600){drop21();const add=B.specs.map(make);for(const t of things)Composite.remove(eng.world,t);things=add;Composite.add(eng.world,add);immune();shake=16;go2(6)}}
+ else if(B.p==6){immune();B.y+=(220-B.y)*.08;B.x+=(cam+260-B.x)*.08;if(B.t>60){const f=things.filter(t=>t.k[0]=='f');B.stars=[0,1,2].map(i=>({x:B.x,y:B.y,got:0,to:(f[i%f.length]||{position:{x:cam+700,y:470}}).position}));go2(7)}}
+ else if(B.p==7){for(const s of B.stars){if(s.got)continue;const dx=s.to.x-s.x,dy=s.to.y-s.y,d=Math.hypot(dx,dy);if(d<18){s.got=1;puff(s.to,'#ffd32a',30);shake=12;snd('boom')}else{s.x+=dx/d*Math.min(d,11);s.y+=dy/d*Math.min(d,11)}}if(B.stars.every(s=>s.got)){for(const t of things.filter(t=>t.k[0]=='f')){t.hp=0;kill(t)}go2(8)}}
+ else if(B.t>50){Z=B.z;bb=null;queue=['B','B'];cur=null;cam=Math.max(0,Math.min(cam,WW-1000));score=B.real;if(level>=0&&!testing&&!demoOn){cfg.edit[level]=1;store()}finish('win')}};
+const draw21=draw;draw=()=>{draw21();const B=bb;if(!B||!B.hole||edit)return;g.save();g.translate(0,560);g.scale(Z,Z);g.translate(-cam,-560);const h=B.hole;for(let i=0;i<5;i++){g.strokeStyle=['#b98bff','#5b2a91','#ff8fdc','#7fe3ff','#fff'][i];g.lineWidth=7;g.beginPath();g.arc(h.x,h.y,40+i*14,-B.t*.2+i,-B.t*.2+i+4);g.stroke()}el(h.x,h.y,36,36,'#000');g.restore()};
+document.head.insertAdjacentHTML('beforeend','<style>#cine{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:#120a3a99;pointer-events:none}#cine .box{background:linear-gradient(#fffbe8,#ffe39a);color:#23224a;border:4px solid #23224a;border-radius:20px;padding:10px 26px;text-align:center;box-shadow:0 0 40px #ffd32a;max-width:92vw}#cine h2{margin:4px;font-size:clamp(20px,6vw,40px)}#cine p{margin:6px;font-size:20px}#cine .st span{color:#f5a700;font-size:clamp(34px,10vmin,64px);margin:0 6px}#cine .hero{position:fixed;width:90px;height:90px;left:-100px;top:30%;transition:left .4s,top .4s}#cine button.press{transform:scale(.85);background:#ff5a1f}#cine.rewind{backdrop-filter:invert(1) hue-rotate(180deg)}#cine.rewind::after{content:"⏪";position:absolute;font-size:30vmin}#cine .glitch{animation:gl .12s infinite}@keyframes gl{25%{transform:translate(-6px,2px) skew(4deg);filter:hue-rotate(90deg)}75%{transform:translate(6px,-2px) skew(-4deg);filter:invert(1)}}</style>');
+LOG.push(['30-12-2026','v21','Big Bang: 30 burung dengan skill, lubang hitam, meretas skor jadi 999999999, mengambil bintang dari panel menang.']);
+/* v22: skor edit, hadiah, inventori */
+cfg.edit||={};
+for(const i in prog)if(prog[i][1]>=999999999){prog[i][1]=0;cfg.edit[i]=1}
+try{localStorage.avrp=JSON.stringify(prog)}catch(e){}
+if(!cfg.gift3){cfg.gift3=1;cfg.inv[BB]=(cfg.inv[BB]|0)+3}
+
+// ===== HAPUS BARIS KODE UNLIMITED BIRD (blok klaim voucher ini saja) setelah 30-12-2026. =====
+// Yang sudah dapat tetap punya, dan bisa dimatikan sendiri di Inventori.
+if(new Date().toLocaleDateString('sv')=='2026-12-30'&&!cfg.unl){cfg.unl=1;cfg.unlOn=1;cfg.unlNew=1}
+// ===== akhir blok klaim voucher =====
+store();
+
+const next22=next;next=()=>{if(cfg.unl&&cfg.unlOn&&level>=0&&!testing&&!demoOn&&!queue.length&&LEVELS[level])queue.push(LEVELS[level][0][Math.random()*LEVELS[level][0].length|0]);next22()};
+const scoreText=(i,real)=>cfg.edit[i]?'999999999 (edit)':real;
+function toggleScore(el2,i,real){let show=false;const draw22=()=>el2.textContent=show?'Asli: '+real:'999999999 (edit)';draw22();el2.onclick=e=>{e.stopPropagation();show=!show;draw22()}}
+scores=()=>{const d=panel('Skor tertinggi',Object.keys(prog).filter(i=>i<900).map(i=>'<label data-i="'+i+'"><span>'+TH[i/40|0][0]+' '+(i%40+1)+'</span><span>'+'★'.repeat(prog[i][0])+' <b>'+prog[i][1]+'</b></span></label>').join('')||'<p>Menangkan satu level untuk mencatat skor.</p>');for(const l of d.querySelectorAll('label[data-i]'))if(cfg.edit[l.dataset.i])toggleScore(l.querySelector('b'),l.dataset.i,prog[l.dataset.i][1]);backBtn(d,more)};
+const levels22=levels;levels=a=>{levels22(a);$('menu').querySelectorAll('.grid button').forEach((b,n)=>{const s=b.querySelector('small');if(s&&cfg.edit[a*40+n]&&!b.disabled)s.textContent='999999999 (edit)'})};
+const finish22=finish;finish=r=>{finish22(r);const id=eng,i=level,real=score;if(r=='win'&&cfg.edit[i]&&!demoOn)setTimeout(()=>{if(eng!==id||state!='win')return;const p=[...$('menu').querySelectorAll('.panel p')].find(q=>q.textContent.startsWith('Skor'));if(p){p.innerHTML='Skor <button></button><br><small>Ketuk untuk melihat skor asli</small>';toggleScore(p.querySelector('button'),i,real)}},1000)};
+function inventory(ret){const own=CARD.filter(id=>cfg.inv[id]>0),d=panel('Inventori',(cfg.unl?'<label>Voucher burung tak habis<input type="checkbox" class="sw"></label>':'<p>Belum ada voucher.</p>')+'<div class="cards"></div>'),c2=d.querySelector('input'),l=d.querySelector('.cards');if(c2){c2.checked=!!cfg.unlOn;c2.oninput=e=>{e.stopPropagation();cfg.unlOn=c2.checked?1:0;store()}}
+ for(const id of own)btn(l,img(id)+'<small>'+BIRD[id][0]+' ×'+cfg.inv[id]+'</small>',()=>watch(id,()=>inventory(ret)));if(!own.length)l.textContent='Belum punya kartu.';backBtn(d,ret)}
+const more22=more;more=()=>{more22();btn($('menu').querySelector('.panel'),'🎒 Inventori',()=>inventory(more))};
+const apply22=apply;apply=v=>{apply22(v);const q=v.cfg;cfg.edit={};if(q){for(const i in q.edit||{})if(+i>=0)cfg.edit[+i]=1;for(const k of['gift3','unl','unlOn'])cfg[k]=q[k]?1:0}else{cfg.gift3=cfg.unl=cfg.unlOn=0}store()};
+const home22=home;home=()=>{home22();if(cfg.unlNew&&cfg.seen&&!$('menu').querySelector('canvas')){cfg.unlNew=0;store();const d=panel('Voucher hari ini','<p>Kamu dapat <b>burung tak habis</b>. Matikan atau nyalakan di Lainnya, lalu Inventori.</p><p>Kamu juga punya 3 Big Bang gratis.</p>');btn(d,'Oke',home)}};
+LOG.push(['30-12-2026','v22','Skor 999999999 hanya tampilan (ketuk untuk skor asli), Big Bang 3000 koin dan 3 gratis, voucher burung tak habis, Inventori.']);
 boot();
 </script>
 </body>
